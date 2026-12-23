@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusPass — Your student digital ID</title>
+  <meta name="description" content="CampusPass is a single-page student digital ID with achievements, campus events and a student behaviour feedback wall.">
+  <meta name="theme-color" content="#1f4d38">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="topline">
+    <div class="wrap topline__inner">
+      <span>Northfield College <span class="topline__dot">·</span> Student Services</span>
+      <span class="topline__status"><span class="status-dot" aria-hidden="true"></span> Demo student portal</span>
+    </div>
+  </div>
+
+  <header class="site-header" id="top">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="CampusPass home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40">
+            <rect width="40" height="40" rx="12" fill="#d95d2b"/>
+            <path d="M7.5 16.3 20 10.6l12.5 5.7L20 22 7.5 16.3Z" fill="#fbf6ea"/>
+            <path d="M12.5 20.1v6.1c4.3 3.2 10.7 3.2 15 0v-6.1L20 23.5l-7.5-3.4Z" fill="#fbf6ea"/>
+            <path d="M31.5 18v8.2" fill="none" stroke="#fbf6ea" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand__name">Campus<span>Pass</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav">
+        <span class="nav-toggle__label">Menu</span>
+        <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span></span>
+      </button>
+
+      <nav class="nav__links" id="primaryNav" aria-label="Primary">
+        <a href="#dashboard" data-nav="dashboard">Dashboard</a>
+        <a href="#digital-id" data-nav="digital-id">Digital ID</a>
+        <a href="#achievements" data-nav="achievements">Achievements</a>
+        <a href="#feedback" data-nav="feedback">Behaviour wall</a>
+        <a class="nav__cta" href="#feedback">Share feedback <span aria-hidden="true">↘</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__grain" aria-hidden="true"></div>
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow"><span class="eyebrow__num">01</span> Your digital campus companion</p>
+          <h1 id="hero-title">One pass. <em>Every part</em> of your campus story.</h1>
+          <p class="hero__lead">Your ID, achievements, events and campus reputation — gathered in one simple page. No folders. No lost cards. Just your student life, ready when you need it.</p>
+          <div class="hero__actions">
+            <a class="btn btn--dark" href="#digital-id">Show my digital ID <span class="btn__arrow" aria-hidden="true">↓</span></a>
+            <a class="btn btn--ghost" href="#feedback">Share a campus note <span class="btn__arrow" aria-hidden="true">↘</span></a>
+          </div>
+          <dl class="hero__facts" aria-label="Student snapshot">
+            <div>
+              <dt>Attendance</dt>
+              <dd>92<small>%</small></dd>
+            </div>
+            <div>
+              <dt>Achievements</dt>
+              <dd>06</dd>
+            </div>
+            <div>
+              <dt>Upcoming events</dt>
+              <dd>03</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero__art" role="group" aria-label="Preview of Aarav Mehta's student pass">
+          <div class="hero__sun" aria-hidden="true"></div>
+          <div class="hero__dots" aria-hidden="true"></div>
+
+          <article class="hero-pass">
+            <header class="hero-pass__top">
+              <span class="hero-pass__brand">CampusPass</span>
+              <span class="hero-pass__label">Student pass</span>
+            </header>
+
+            <div class="hero-pass__body">
+              <div class="hero-pass__photo">
+                <img src="/avatar.svg" width="600" height="600" alt="Illustrated portrait of Aarav Mehta">
+              </div>
+              <div class="hero-pass__who">
+                <p class="hero-pass__course">BCA <span aria-hidden="true">·</span> First year</p>
+                <h2>Aarav<br>Mehta</h2>
+                <p class="hero-pass__id">ID STU2026001</p>
+              </div>
+            </div>
+
+            <footer class="hero-pass__bottom">
+              <div>
+                <span class="hero-pass__meta-label">Valid through</span>
+                <strong>May 2029</strong>
+              </div>
+              <img class="hero-pass__qr" src="/id-qr.svg" width="120" height="120" alt="Demo QR code for student ID STU2026001">
+            </footer>
+          </article>
+
+          <div class="hero__sticker" aria-hidden="true">
+            <span>Class of</span>
+            <strong>’29</strong>
+            <span>Northfield</span>
+          </div>
+
+          <div class="hero__chip">
+            <span class="hero__chip-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="20" height="20"><path d="m4.5 10.5 3.5 3.4 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span><strong>Active student</strong><small>Verified for 2026–27</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TICKER -->
+    <div class="ticker" aria-label="Student highlights">
+      <div class="ticker__track">
+        <div class="ticker__group">
+          <span>92% attendance</span><i aria-hidden="true">✦</i>
+          <span>6 achievements</span><i aria-hidden="true">✦</i>
+          <span>42 volunteer hours</span><i aria-hidden="true">✦</i>
+          <span>4 clubs explored</span><i aria-hidden="true">✦</i>
+          <span>3 events booked</span><i aria-hidden="true">✦</i>
+          <span>1 campus, one pass</span><i aria-hidden="true">✦</i>
+        </div>
+        <div class="ticker__group" aria-hidden="true">
+          <span>92% attendance</span><i>✦</i>
+          <span>6 achievements</span><i>✦</i>
+          <span>42 volunteer hours</span><i>✦</i>
+          <span>4 clubs explored</span><i>✦</i>
+          <span>3 events booked</span><i>✦</i>
+          <span>1 campus, one pass</span><i>✦</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="section section--dashboard" id="dashboard" aria-labelledby="dashboard-title">
+      <div class="wrap">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__num">02</span> Student dashboard</p>
+            <h2 id="dashboard-title">Everything you need, <em>on one page.</em></h2>
+          </div>
+          <p class="section-head__note">Four quick stops for your everyday campus life. Pick a card and jump straight in.</p>
+        </header>
+
+        <div class="dash-grid">
+          <a class="dash-card dash-card--id" href="#digital-id">
+            <div class="dash-card__top">
+              <span class="dash-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32"><rect x="4" y="6.5" width="24" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21c.8-2.2 2.3-3.3 4-3.3s3.2 1.1 4 3.3M19 13h5M19 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+              <span class="dash-card__num">01</span>
+            </div>
+            <div class="dash-card__body">
+              <h3>Digital ID</h3>
+              <p>Your verified campus pass, ready to show at any gate or desk.</p>
+            </div>
+            <span class="dash-card__link">Open my ID <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="dash-card dash-card--achievements" href="#achievements">
+            <div class="dash-card__top">
+              <span class="dash-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m12 17-1.6 8 5.6-3 5.6 3-1.6-8M13.5 12l1.8 1.8 3.4-3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="dash-card__num">02</span>
+            </div>
+            <div class="dash-card__body">
+              <h3>Achievements</h3>
+              <p>Medals, milestones and the work that earned them.</p>
+            </div>
+            <span class="dash-card__link">See my wins <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="dash-card dash-card--behaviour" href="#feedback">
+            <div class="dash-card__top">
+              <span class="dash-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32"><path d="M6 8.5A3.5 3.5 0 0 1 9.5 5h13A3.5 3.5 0 0 1 26 8.5v9a3.5 3.5 0 0 1-3.5 3.5H15l-5.5 4.5V21h0A3.5 3.5 0 0 1 6 17.5v-9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 17.2s-4.2-2.4-4.2-5.1a2.2 2.2 0 0 1 4.2-1 2.2 2.2 0 0 1 4.2 1c0 2.7-4.2 5.1-4.2 5.1Z" fill="currentColor"/></svg>
+              </span>
+              <span class="dash-card__num">03</span>
+            </div>
+            <div class="dash-card__body">
+              <h3>Behaviour wall</h3>
+              <p>Kind words from classmates. Add a note of your own.</p>
+            </div>
+            <span class="dash-card__link">Read the wall <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="dash-card dash-card--events" href="#events">
+            <div class="dash-card__top">
+              <span class="dash-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32"><rect x="5" y="7.5" width="22" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 13.5h22M11 4.5v6M21 4.5v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11 18.5h3M18 18.5h3M11 22.5h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+              <span class="dash-card__num">04</span>
+            </div>
+            <div class="dash-card__body">
+              <h3>Campus events</h3>
+              <p>Three things worth leaving your room for this season.</p>
+            </div>
+            <span class="dash-card__link">View the calendar <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+
+        <!-- EVENTS -->
+        <div class="events" id="events" aria-labelledby="events-title">
+          <div class="events__intro">
+            <p class="eyebrow eyebrow--small"><span class="eyebrow__num">+</span> On the calendar</p>
+            <h3 id="events-title">Coming up <em>on campus.</em></h3>
+          </div>
+          <div class="events__list">
+            <article class="event">
+              <time class="event__date" datetime="2027-01-12"><strong>12</strong><span>Jan</span></time>
+              <div class="event__info">
+                <h4>Design Sprint</h4>
+                <p>Innovation Lab <span aria-hidden="true">·</span> 10:00 AM</p>
+              </div>
+              <span class="event__tag">Open to all</span>
+            </article>
+            <article class="event">
+              <time class="event__date" datetime="2027-01-24"><strong>24</strong><span>Jan</span></time>
+              <div class="event__info">
+                <h4>Inter-House Sports Day</h4>
+                <p>Main Ground <span aria-hidden="true">·</span> 8:30 AM</p>
+              </div>
+              <span class="event__tag">Sage House</span>
+            </article>
+            <article class="event">
+              <time class="event__date" datetime="2027-02-08"><strong>08</strong><span>Feb</span></time>
+              <div class="event__info">
+                <h4>Tech Fest 2027</h4>
+                <p>Central Quad <span aria-hidden="true">·</span> 9:00 AM</p>
+              </div>
+              <span class="event__tag">BCA club</span>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIGITAL ID -->
+    <section class="section section--id" id="digital-id" aria-labelledby="id-title">
+      <div class="wrap">
+        <div class="id-layout">
+          <div class="id-copy">
+            <p class="eyebrow eyebrow--light"><span class="eyebrow__num">03</span> My digital ID</p>
+            <h2 id="id-title">A campus pass that <em>travels with you.</em></h2>
+            <p class="id-copy__lead">One card for the library, the lab, the sports ground and the canteen. Show it at any campus desk, or copy your student number in a tap.</p>
+
+            <ul class="id-points">
+              <li>
+                <span class="id-points__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="20" height="20"><path d="m4.5 10.5 3.5 3.4 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span><strong>Active for 2026–27</strong><small>Your enrolment is confirmed for this academic year.</small></span>
+              </li>
+              <li>
+                <span class="id-points__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="20" height="20"><path d="m4.5 10.5 3.5 3.4 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span><strong>Accepted across campus</strong><small>Library, labs, hostels, events and sports facilities.</small></span>
+              </li>
+              <li>
+                <span class="id-points__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="20" height="20"><path d="m4.5 10.5 3.5 3.4 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span><strong>Lost-card support</strong><small>If found, the card can be returned to Student Services.</small></span>
+              </li>
+            </ul>
+
+            <div class="id-actions">
+              <button class="btn btn--cream" id="copyIdBtn" type="button" data-copy="STU2026001">
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="7" y="7" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 13H4.5A1.5 1.5 0 0 1 3 11.5v-7A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5V5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Copy student ID
+              </button>
+              <span class="id-actions__hint">No print, no queue.</span>
+            </div>
+          </div>
+
+          <div class="id-stage">
+            <span class="id-stage__tag">Front <span aria-hidden="true">·</span> Student copy</span>
+
+            <article class="student-card" aria-label="Student digital ID card for Aarav Mehta">
+              <header class="student-card__top">
+                <div class="student-card__brand">
+                  <span class="student-card__brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" width="34" height="34"><rect width="40" height="40" rx="12" fill="#1f4d38"/><path d="M7.5 16.3 20 10.6l12.5 5.7L20 22 7.5 16.3Z" fill="#f1b93a"/><path d="M12.5 20.1v6.1c4.3 3.2 10.7 3.2 15 0v-6.1L20 23.5l-7.5-3.4Z" fill="#f1b93a"/></svg>
+                  </span>
+                  <span><strong>CampusPass</strong><small>Northfield College</small></span>
+                </div>
+                <span class="student-card__type">Student ID <small>2026–27</small></span>
+              </header>
+
+              <div class="student-card__body">
+                <div class="student-card__photo">
+                  <img src="/avatar.svg" width="600" height="600" alt="Illustrated portrait of Aarav Mehta">
+                  <span class="student-card__photo-tab">BCA</span>
+                </div>
+                <div class="student-card__who">
+                  <p class="student-card__label">Student name</p>
+                  <h3>Aarav Mehta</h3>
+                  <p class="student-card__course">Bachelor of Computer Applications <span aria-hidden="true">·</span> First year</p>
+                  <p class="student-card__number">STU2026001</p>
+                </div>
+              </div>
+
+              <dl class="student-card__meta">
+                <div>
+                  <dt>Phone</dt>
+                  <dd>+91 98765 43210</dd>
+                </div>
+                <div>
+                  <dt>Blood group</dt>
+                  <dd>B+</dd>
+                </div>
+                <div>
+                  <dt>Valid till</dt>
+                  <dd>May 2029</dd>
+                </div>
+              </dl>
+
+              <footer class="student-card__bottom">
+                <div class="student-card__note">
+                  <strong>If found, please return.</strong>
+                  <span>Student Services, Admin Block · Northfield College</span>
+                </div>
+                <img class="student-card__qr" src="/id-qr.svg" width="104" height="104" alt="Demo QR code for student ID STU2026001">
+              </footer>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="section section--achievements" id="achievements" aria-labelledby="achievements-title">
+      <div class="wrap">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__num">04</span> Achievements</p>
+            <h2 id="achievements-title">Milestones worth <em>showing off.</em></h2>
+          </div>
+          <p class="section-head__note">Not just badges. Each one is a story of late nights, teamwork and showing up for others.</p>
+        </header>
+
+        <div class="achievements-grid">
+          <article class="achievement achievement--feature">
+            <div class="achievement__top">
+              <span class="achievement__tag">Featured milestone</span>
+              <span class="achievement__icon achievement__icon--big" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="48" height="48"><path d="M24 6 7 14l17 8 17-8-17-8Z" fill="currentColor"/><path d="M13 19v9c0 5 5 9 11 9s11-4 11-9v-9l-11 5.2L13 19Z" fill="currentColor" opacity=".82"/><path d="M38 18v11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="32" r="3" fill="currentColor"/></svg>
+              </span>
+            </div>
+            <div class="achievement__body">
+              <p class="achievement__date">Nov 2026 <span aria-hidden="true">·</span> Team of four</p>
+              <h3>Top 10 finalist at CodeSprint 2026</h3>
+              <p>Built <strong>CampusFind</strong>, a lost-and-found app for our college, in a 24-hour sprint. We pitched to a panel of six judges and placed 7th out of 86 teams.</p>
+            </div>
+            <div class="achievement__chips" aria-label="Skills used">
+              <span>Problem solving</span><span>Teamwork</span><span>Public speaking</span>
+            </div>
+            <div class="achievement__footer">
+              <span class="achievement__stamp" aria-hidden="true">Top 10</span>
+              <span class="achievement__linklike">Certificate added to my record</span>
+            </div>
+          </article>
+
+          <article class="achievement achievement--peach">
+            <div class="achievement__top">
+              <span class="achievement__icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="14" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M8 34c1-7 5.5-11 12-11s11 4 12 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+              </span>
+              <span class="achievement__date">Sep 2026</span>
+            </div>
+            <h3>Peer mentor</h3>
+            <p>Guided 12 first-year students through their first semester — from lab setups to exam-week nerves.</p>
+            <div class="achievement__footer">
+              <span class="achievement__mini">12 students</span>
+              <span class="achievement__mini">1 semester</span>
+            </div>
+          </article>
+
+          <article class="achievement achievement--sage">
+            <div class="achievement__top">
+              <span class="achievement__icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 34S7 26.5 7 15.5A7.5 7.5 0 0 1 20 10a7.5 7.5 0 0 1 13 5.5C33 26.5 20 34 20 34Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M13 20h5l2-4 3 8 2-4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="achievement__date">Oct 2026</span>
+            </div>
+            <h3>Community volunteer</h3>
+            <p>Spent 42 hours at the neighbourhood learning centre, teaching basic computer skills to 20 students.</p>
+            <div class="achievement__footer">
+              <span class="achievement__mini">42 hours</span>
+              <span class="achievement__mini">20 learners</span>
+            </div>
+          </article>
+
+          <article class="achievement achievement--mustard achievement--wide">
+            <div class="achievement__wide-copy">
+              <div class="achievement__top">
+                <span class="achievement__icon" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" width="40" height="40"><path d="m20 5 4.4 9 9.9 1.4-7.2 7 1.7 9.9L20 27.6l-8.8 4.7 1.7-9.9-7.2-7L15.6 14 20 5Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="achievement__date">Dec 2026</span>
+              </div>
+              <h3>Dean’s list, Semester I</h3>
+              <p>Finished the semester with a 9.1 / 10 grade point average while serving as class representative.</p>
+            </div>
+            <div class="achievement__wide-score" aria-label="Grade point average: 9.1 out of 10">
+              <strong>9.1</strong>
+              <span>GPA <span aria-hidden="true">/</span> 10</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="achievement-strip" aria-label="Achievement totals">
+          <div><strong>6</strong><span>Achievements earned</span></div>
+          <div><strong>4</strong><span>Certificates on file</span></div>
+          <div><strong>42</strong><span>Volunteer hours</span></div>
+          <div><strong>3</strong><span>Clubs and societies</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEEDBACK / BEHAVIOUR WALL -->
+    <section class="section section--feedback" id="feedback" aria-labelledby="feedback-title">
+      <div class="wrap">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__num">05</span> Student behaviour wall</p>
+            <h2 id="feedback-title">Good behaviour deserves <em>a wider audience.</em></h2>
+          </div>
+          <p class="section-head__note">Notice a classmate helping, leading or showing up with kindness? Leave a short note. It appears on the wall for everyone.</p>
+        </header>
+
+        <div class="feedback-layout">
+          <!-- FORM -->
+          <div class="form-card">
+            <div class="form-card__head">
+              <span class="form-card__badge">Add to the wall</span>
+              <h3>Recognise a classmate.</h3>
+              <p>Tell us what they did. We will show your note with your name, but never your phone number.</p>
+            </div>
+
+            <form id="feedbackForm" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="fbName">Your name</label>
+                  <input id="fbName" name="name" type="text" placeholder="e.g. Priya Nair" autocomplete="name" maxlength="50" required aria-describedby="fbNameError">
+                  <p class="field__error" id="fbNameError" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label for="fbPhone">Phone number</label>
+                  <input id="fbPhone" name="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="fbPhoneHelp fbPhoneError">
+                  <p class="field__help" id="fbPhoneHelp">Private. Used only to follow up. Never shown on the wall.</p>
+                  <p class="field__error" id="fbPhoneError" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="fbCategory">Behaviour</label>
+                  <div class="select-wrap">
+                    <select id="fbCategory" name="category" required>
+                      <option value="Helping others">Helping others</option>
+                      <option value="Class participation">Class participation</option>
+                      <option value="Leadership">Leadership</option>
+                      <option value="Kindness &amp; respect">Kindness &amp; respect</option>
+                      <option value="Teamwork">Teamwork</option>
+                    </select>
+                    <span class="select-wrap__arrow" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="field__error" id="fbCategoryError" aria-live="polite"></p>
+                </div>
+
+                <fieldset class="field rating-field">
+                  <legend>Your rating</legend>
+                  <div class="rating-input" role="radiogroup" aria-label="Rating from 1 to 5 stars">
+                    <input type="radio" id="star1" name="rating" value="1">
+                    <label for="star1">★<span class="sr-only">1 star</span></label>
+                    <input type="radio" id="star2" name="rating" value="2">
+                    <label for="star2">★<span class="sr-only">2 stars</span></label>
+                    <input type="radio" id="star3" name="rating" value="3">
+                    <label for="star3">★<span class="sr-only">3 stars</span></label>
+                    <input type="radio" id="star4" name="rating" value="4">
+                    <label for="star4">★<span class="sr-only">4 stars</span></label>
+                    <input type="radio" id="star5" name="rating" value="5" checked>
+                    <label for="star5">★<span class="sr-only">5 stars</span></label>
+                  </div>
+                  <p class="rating-field__hint" id="ratingHint">5 of 5 stars selected</p>
+                  <p class="field__error" id="fbRatingError" aria-live="polite"></p>
+                </fieldset>
+              </div>
+
+              <div class="field">
+                <div class="field__label-row">
+                  <label for="fbMessage">What did they do?</label>
+                  <span class="field__counter" id="fbCounter">0 / 400</span>
+                </div>
+                <textarea id="fbMessage" name="message" rows="4" minlength="10" maxlength="400" placeholder="Example: Meera stayed back after class and helped me finish my database project. She explained every step without rushing." required aria-describedby="fbMessageHelp fbMessageError"></textarea>
+                <p class="field__help" id="fbMessageHelp">At least 10 characters. Please leave out private or sensitive details.</p>
+                <p class="field__error" id="fbMessageError" aria-live="polite"></p>
+              </div>
+
+              <div class="hp-field" aria-hidden="true">
+                <label for="fbWebsite">Website</label>
+                <input id="fbWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn--clay" id="submitBtn" type="submit">
+                  <span class="btn__label">Post to the wall</span>
+                  <span class="btn__arrow" aria-hidden="true">→</span>
+                </button>
+                <p class="form-actions__note">Your note appears right away. Name only — never your phone.</p>
+              </div>
+              <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <!-- WALL -->
+          <aside class="wall" aria-labelledby="wall-title">
+            <header class="wall__head">
+              <div>
+                <p class="eyebrow eyebrow--small"><span class="status-dot status-dot--live" aria-hidden="true"></span> Live from campus</p>
+                <h3 id="wall-title">The behaviour wall</h3>
+              </div>
+              <div class="wall__score" aria-label="Average behaviour rating">
+                <div class="wall__score-top"><strong id="avgScore">—</strong><span>/ 5</span></div>
+                <div class="wall__stars" id="avgStars" aria-hidden="true"><span>★★★★★</span><span class="wall__stars-fill" id="avgStarsFill">★★★★★</span></div>
+                <small>Average rating</small>
+              </div>
+            </header>
+            <p class="wall__sub"><strong id="fbCount">—</strong> <span id="fbCountLabel">notes</span> from the campus community</p>
+
+            <div class="wall__list" id="feedbackList" aria-live="polite">
+              <div class="note note--skeleton" aria-hidden="true">
+                <div class="skeleton skeleton--row"></div>
+                <div class="skeleton skeleton--line"></div>
+                <div class="skeleton skeleton--line skeleton--short"></div>
+              </div>
+              <div class="note note--skeleton" aria-hidden="true">
+                <div class="skeleton skeleton--row"></div>
+                <div class="skeleton skeleton--line"></div>
+                <div class="skeleton skeleton--line skeleton--short"></div>
+              </div>
+            </div>
+            <p class="wall__foot">Notes are written by the campus community. Phone numbers are stored privately and never shown here.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__grid">
+      <div class="site-footer__brand">
+        <a class="brand brand--footer" href="#top" aria-label="CampusPass home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="40" height="40"><rect width="40" height="40" rx="12" fill="#d95d2b"/><path d="M7.5 16.3 20 10.6l12.5 5.7L20 22 7.5 16.3Z" fill="#fbf6ea"/><path d="M12.5 20.1v6.1c4.3 3.2 10.7 3.2 15 0v-6.1L20 23.5l-7.5-3.4Z" fill="#fbf6ea"/></svg>
+          </span>
+          <span class="brand__name">Campus<span>Pass</span></span>
+        </a>
+        <p>One page for your ID, your wins and your campus community.</p>
+      </div>
+
+      <nav class="site-footer__links" aria-label="Footer">
+        <a href="#digital-id">Digital ID</a>
+        <a href="#achievements">Achievements</a>
+        <a href="#events">Events</a>
+        <a href="#feedback">Behaviour wall</a>
+      </nav>
+
+      <div class="site-footer__note">
+        <span class="site-footer__stamp">College project</span>
+        <p>Northfield College is a fictional campus. Student details and notes are demo data.</p>
+      </div>
+    </div>
+    <div class="wrap site-footer__bottom">
+      <span>© 2026 CampusPass</span>
+      <span>Built for one campus, on one page.</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

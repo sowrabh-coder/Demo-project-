@@ -1,0 +1,12 @@
+{
+  "name": "campuspass-student-id",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CampusPass — a single-page student digital ID with achievements, events and a shared behaviour wall.",
+  "scripts": {
+    "dev": "wrangler dev --port 3000 --ip 0.0.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
