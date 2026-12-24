@@ -1,4 +1,4 @@
-<!-- CampusPass standalone offline copy. Built from public/index.html, public/styles.css, public/app.js and scripts/offline-wall.js. -->
+<!-- CampusPass standalone offline copy. Built from public/index.html, public/styles.css, public/app.js and scripts/offline-wall.js. The offline wall replaces the Supabase backend (public/backend.js). -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -4486,7 +4486,8 @@ button:focus-visible {
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
 /* CampusPass — offline behaviour wall.
-   This file is inlined into intel.html. It answers /api/feedback from
+   This file is inlined into intel.html. It exposes the same
+   window.CampusPassBackend API as public/backend.js, but keeps notes in
    localStorage, so the wall works without a server or an internet connection.
    Phone numbers stay in local storage and are never returned to the wall. */
 (() => {
@@ -4705,36 +4706,23 @@ button:focus-visible {
     };
   }
 
-  function jsonResponse(data, status = 200) {
-    return new Response(JSON.stringify(data), {
-      status,
-      headers: {
-        "content-type": "application/json; charset=utf-8",
-        "cache-control": "no-store",
-      },
-    });
+  async function loadWall() {
+    return readWall(readState());
   }
 
-  async function handlePost(init) {
-    let payload;
-    try {
-      payload = JSON.parse(String(init && init.body != null ? init.body : ""));
-    } catch (error) {
-      return jsonResponse({ error: "We could not read that note. Please try again." }, 400);
-    }
-
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-      return jsonResponse({ error: "We could not read that note. Please try again." }, 400);
-    }
+  async function submitNote(values) {
+    const payload = values || {};
 
     // Match the live site's honeypot behaviour: pretend success, store nothing.
     if (typeof payload.website === "string" && payload.website.trim() !== "") {
-      return jsonResponse({ ok: true, item: null, items: [], stats: { count: 0, average: 0 } }, 201);
+      return { ok: true, item: null, items: [], stats: { count: 0, average: 0 } };
     }
 
     const { data, fields } = validateSubmission(payload);
     if (Object.keys(fields).length) {
-      return jsonResponse({ error: "Please fix the highlighted fields and try again.", fields }, 422);
+      const error = new Error("Please fix the highlighted fields and try again.");
+      error.fields = fields;
+      throw error;
     }
 
     const state = readState();
@@ -4759,39 +4747,14 @@ button:focus-visible {
     saveState(nextState);
 
     const wall = readWall(nextState);
-    return jsonResponse(
-      { ok: true, item: wall.items.find((entry) => entry.id === newId) || null, ...wall },
-      201
-    );
+    return {
+      ok: true,
+      item: wall.items.find((entry) => entry.id === newId) || null,
+      ...wall,
+    };
   }
 
-  const nativeFetch = typeof window.fetch === "function" ? window.fetch.bind(window) : null;
-
-  window.fetch = function offlineFetch(input, init) {
-    const options = init || {};
-    let rawUrl = "";
-    if (typeof input === "string") rawUrl = input;
-    else if (input && typeof input.url === "string") rawUrl = input.url;
-
-    let pathname = rawUrl;
-    try {
-      pathname = new URL(rawUrl, window.location.href).pathname;
-    } catch (error) {
-      pathname = rawUrl;
-    }
-
-    if (pathname === "/api/feedback") {
-      const method = String(options.method || (input && input.method) || "GET").toUpperCase();
-      if (method === "GET") {
-        return Promise.resolve(jsonResponse({ ok: true, ...readWall(readState()) }));
-      }
-      if (method === "POST") return handlePost(options);
-      return Promise.resolve(jsonResponse({ error: "Method not allowed." }, 405));
-    }
-
-    if (nativeFetch) return nativeFetch(input, init);
-    return Promise.reject(new TypeError("This is an offline copy."));
-  };
+  window.CampusPassBackend = { loadWall, submitNote };
 })();
 
   </script>
@@ -5101,15 +5064,17 @@ button:focus-visible {
     if (!feedbackList) return;
     renderWallSkeletons();
     try {
-      const response = await fetch("/api/feedback", {
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error("Request failed");
-      const data = await response.json();
+      const backend = window.CampusPassBackend;
+      if (!backend || typeof backend.loadWall !== "function") throw new Error("Backend missing");
+      const data = await backend.loadWall();
       renderFeedback(data.items, data.stats);
-    } catch {
-      renderWallError("We could not load the notes right now. Check your connection and try again.");
+    } catch (error) {
+      const message =
+        error instanceof TypeError
+          ? "We could not load the notes right now. Check your connection and try again."
+          : (error && error.message) ||
+            "We could not load the notes right now. Check your connection and try again.";
+      renderWallError(message);
     }
   }
 
@@ -5274,25 +5239,9 @@ button:focus-visible {
       if (submitLabel) submitLabel.textContent = "Posting…";
 
       try {
-        const response = await fetch("/api/feedback", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(values),
-        });
-
-        let data = null;
-        try {
-          data = await response.json();
-        } catch {
-          data = null;
-        }
-
-        if (!response.ok) {
-          if (data && data.fields && typeof data.fields === "object") {
-            Object.entries(data.fields).forEach(([field, text]) => setFieldError(field, text));
-          }
-          throw new Error((data && data.error) || "We could not post your note. Please try again.");
-        }
+        const backend = window.CampusPassBackend;
+        if (!backend || typeof backend.submitNote !== "function") throw new Error("Backend missing");
+        const data = await backend.submitNote(values);
 
         const newId = data && data.item ? data.item.id : undefined;
         if (data) renderFeedback(data.items, data.stats, newId);
@@ -5301,10 +5250,13 @@ button:focus-visible {
         showToast("Note added to the behaviour wall");
         if (feedbackList) feedbackList.scrollTop = 0;
       } catch (error) {
+        if (error && error.fields && typeof error.fields === "object") {
+          Object.entries(error.fields).forEach(([field, text]) => setFieldError(field, text));
+        }
         const message =
           error instanceof TypeError
             ? "We could not reach the server. Check your connection and try again."
-            : error.message || "We could not post your note. Please try again.";
+            : (error && error.message) || "We could not post your note. Please try again.";
         setStatus(message, "error");
       } finally {
         submitBtn.disabled = false;

@@ -1,5 +1,6 @@
 /* CampusPass — offline behaviour wall.
-   This file is inlined into intel.html. It answers /api/feedback from
+   This file is inlined into intel.html. It exposes the same
+   window.CampusPassBackend API as public/backend.js, but keeps notes in
    localStorage, so the wall works without a server or an internet connection.
    Phone numbers stay in local storage and are never returned to the wall. */
 (() => {
@@ -218,36 +219,23 @@
     };
   }
 
-  function jsonResponse(data, status = 200) {
-    return new Response(JSON.stringify(data), {
-      status,
-      headers: {
-        "content-type": "application/json; charset=utf-8",
-        "cache-control": "no-store",
-      },
-    });
+  async function loadWall() {
+    return readWall(readState());
   }
 
-  async function handlePost(init) {
-    let payload;
-    try {
-      payload = JSON.parse(String(init && init.body != null ? init.body : ""));
-    } catch (error) {
-      return jsonResponse({ error: "We could not read that note. Please try again." }, 400);
-    }
-
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-      return jsonResponse({ error: "We could not read that note. Please try again." }, 400);
-    }
+  async function submitNote(values) {
+    const payload = values || {};
 
     // Match the live site's honeypot behaviour: pretend success, store nothing.
     if (typeof payload.website === "string" && payload.website.trim() !== "") {
-      return jsonResponse({ ok: true, item: null, items: [], stats: { count: 0, average: 0 } }, 201);
+      return { ok: true, item: null, items: [], stats: { count: 0, average: 0 } };
     }
 
     const { data, fields } = validateSubmission(payload);
     if (Object.keys(fields).length) {
-      return jsonResponse({ error: "Please fix the highlighted fields and try again.", fields }, 422);
+      const error = new Error("Please fix the highlighted fields and try again.");
+      error.fields = fields;
+      throw error;
     }
 
     const state = readState();
@@ -272,37 +260,12 @@
     saveState(nextState);
 
     const wall = readWall(nextState);
-    return jsonResponse(
-      { ok: true, item: wall.items.find((entry) => entry.id === newId) || null, ...wall },
-      201
-    );
+    return {
+      ok: true,
+      item: wall.items.find((entry) => entry.id === newId) || null,
+      ...wall,
+    };
   }
 
-  const nativeFetch = typeof window.fetch === "function" ? window.fetch.bind(window) : null;
-
-  window.fetch = function offlineFetch(input, init) {
-    const options = init || {};
-    let rawUrl = "";
-    if (typeof input === "string") rawUrl = input;
-    else if (input && typeof input.url === "string") rawUrl = input.url;
-
-    let pathname = rawUrl;
-    try {
-      pathname = new URL(rawUrl, window.location.href).pathname;
-    } catch (error) {
-      pathname = rawUrl;
-    }
-
-    if (pathname === "/api/feedback") {
-      const method = String(options.method || (input && input.method) || "GET").toUpperCase();
-      if (method === "GET") {
-        return Promise.resolve(jsonResponse({ ok: true, ...readWall(readState()) }));
-      }
-      if (method === "POST") return handlePost(options);
-      return Promise.resolve(jsonResponse({ error: "Method not allowed." }, 405));
-    }
-
-    if (nativeFetch) return nativeFetch(input, init);
-    return Promise.reject(new TypeError("This is an offline copy."));
-  };
+  window.CampusPassBackend = { loadWall, submitNote };
 })();

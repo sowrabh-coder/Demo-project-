@@ -60,7 +60,7 @@ html = replaceOnce(
 
 html = replaceOnce(
   html,
-  '  <link rel="stylesheet" href="/styles.css">\n  <script src="/app.js" defer></script>',
+  '  <link rel="stylesheet" href="/styles.css">\n  <script src="/supabase-config.js" defer></script>\n  <script src="/backend.js" defer></script>\n  <script src="/app.js" defer></script>',
   `  <style>\n${css}\n  </style>`
 );
 
@@ -91,7 +91,8 @@ html = replaceOnce(
   `  <script>\n${offlineSource}\n  </script>\n  <script>\n${appSource}\n  </script>\n</body>`
 );
 
-const banner = "<!-- CampusPass standalone offline copy. Built from public/index.html, public/styles.css, public/app.js and scripts/offline-wall.js. -->\n";
+const banner =
+  "<!-- CampusPass standalone offline copy. Built from public/index.html, public/styles.css, public/app.js and scripts/offline-wall.js. The offline wall replaces the Supabase backend (public/backend.js). -->\n";
 const output = banner + html;
 await Promise.all([
   writeFile(path.join(root, "intel.html"), output, "utf8"),

@@ -303,15 +303,17 @@
     if (!feedbackList) return;
     renderWallSkeletons();
     try {
-      const response = await fetch("/api/feedback", {
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error("Request failed");
-      const data = await response.json();
+      const backend = window.CampusPassBackend;
+      if (!backend || typeof backend.loadWall !== "function") throw new Error("Backend missing");
+      const data = await backend.loadWall();
       renderFeedback(data.items, data.stats);
-    } catch {
-      renderWallError("We could not load the notes right now. Check your connection and try again.");
+    } catch (error) {
+      const message =
+        error instanceof TypeError
+          ? "We could not load the notes right now. Check your connection and try again."
+          : (error && error.message) ||
+            "We could not load the notes right now. Check your connection and try again.";
+      renderWallError(message);
     }
   }
 
@@ -476,25 +478,9 @@
       if (submitLabel) submitLabel.textContent = "Posting…";
 
       try {
-        const response = await fetch("/api/feedback", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(values),
-        });
-
-        let data = null;
-        try {
-          data = await response.json();
-        } catch {
-          data = null;
-        }
-
-        if (!response.ok) {
-          if (data && data.fields && typeof data.fields === "object") {
-            Object.entries(data.fields).forEach(([field, text]) => setFieldError(field, text));
-          }
-          throw new Error((data && data.error) || "We could not post your note. Please try again.");
-        }
+        const backend = window.CampusPassBackend;
+        if (!backend || typeof backend.submitNote !== "function") throw new Error("Backend missing");
+        const data = await backend.submitNote(values);
 
         const newId = data && data.item ? data.item.id : undefined;
         if (data) renderFeedback(data.items, data.stats, newId);
@@ -503,10 +489,13 @@
         showToast("Note added to the behaviour wall");
         if (feedbackList) feedbackList.scrollTop = 0;
       } catch (error) {
+        if (error && error.fields && typeof error.fields === "object") {
+          Object.entries(error.fields).forEach(([field, text]) => setFieldError(field, text));
+        }
         const message =
           error instanceof TypeError
             ? "We could not reach the server. Check your connection and try again."
-            : error.message || "We could not post your note. Please try again.";
+            : (error && error.message) || "We could not post your note. Please try again.";
         setStatus(message, "error");
       } finally {
         submitBtn.disabled = false;
