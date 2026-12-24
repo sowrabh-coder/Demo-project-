@@ -1,6 +1,6 @@
 /* CampusPass — offline behaviour wall.
    This file is inlined into intel.html. It exposes the same
-   window.CampusPassBackend API as public/backend.js, but keeps notes in
+   window.CampusPassBackend API as public/backend.js (the Worker API), but keeps notes in
    localStorage, so the wall works without a server or an internet connection.
    Phone numbers stay in local storage and are never returned to the wall. */
 (() => {

@@ -1,4 +1,4 @@
-<!-- CampusPass standalone offline copy. Built from public/index.html, public/styles.css, public/app.js and scripts/offline-wall.js. The offline wall replaces the Supabase backend (public/backend.js). -->
+<!-- CampusPass standalone offline copy. Built from public/index.html, public/styles.css, public/app.js and scripts/offline-wall.js. The offline wall replaces the live API client (public/backend.js). -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -4523,7 +4523,7 @@ button:focus-visible {
   <script>
 /* CampusPass — offline behaviour wall.
    This file is inlined into intel.html. It exposes the same
-   window.CampusPassBackend API as public/backend.js, but keeps notes in
+   window.CampusPassBackend API as public/backend.js (the Worker API), but keeps notes in
    localStorage, so the wall works without a server or an internet connection.
    Phone numbers stay in local storage and are never returned to the wall. */
 (() => {

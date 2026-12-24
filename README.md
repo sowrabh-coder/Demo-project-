@@ -2,7 +2,7 @@
 
 A single-page student digital ID site. One page shows the digital ID card, achievements, campus events and a student behaviour wall with a feedback form. Each post names the student it is about (name or roll number) and is submitted with the button **Post to behaviour activity**.
 
-The behaviour wall backend runs on **Supabase** (Postgres + REST API). The site is static HTML, CSS and JavaScript in `public/`.
+The backend is a **Cloudflare Worker** (`worker.js`) with an API and a **SQL database** (Cloudflare D1, SQLite). The frontend is static HTML, CSS and JavaScript in `public/`.
 
 ## Files
 
@@ -11,48 +11,52 @@ The behaviour wall backend runs on **Supabase** (Postgres + REST API). The site 
 | `public/index.html` | The page: hero, dashboard, digital ID, achievements, behaviour activity wall |
 | `public/styles.css` | All styles |
 | `public/app.js` | Page interactions, form validation, wall rendering |
-| `public/backend.js` | Supabase backend calls (REST API with the public anon key) |
-| `public/supabase-config.js` | Your Supabase project URL and anon public key |
-| `supabase/schema.sql` | Table, Row Level Security, phone privacy grants, stats function, demo seed |
-| `worker.js` | Cloudflare Worker that serves the `public/` files (no API, no database) |
+| `public/backend.js` | Frontend client: calls the API (`/api/feedback`) |
+| `worker.js` | **Backend**: serves `public/` and handles `GET` / `POST /api/feedback` |
+| `sql/schema.sql` | **SQL**: `feedback` table, checks, index and 5 demo notes |
+| `wrangler.jsonc` | Worker settings, assets folder and D1 database binding (`DB`) |
 | `scripts/build-intel.mjs` | Builds the standalone offline `intel.html` |
-| `scripts/offline-wall.js` | LocalStorage stand-in for Supabase, used only in `intel.html` |
+| `scripts/offline-wall.js` | LocalStorage stand-in for the API, used only in `intel.html` |
 | `intel.html` | Standalone offline copy. Open it from disk with no internet |
 
-## Connect Supabase (one time)
+## Backend API
 
-1. Create a project at https://supabase.com.
-2. Open **SQL Editor → New query**. Paste all of `supabase/schema.sql` and click **Run**.
-   This creates the `feedback` table, security rules and 5 demo notes.
-3. Open **Project Settings → API**.
-4. Copy **Project URL** and the **anon public** key into `public/supabase-config.js`:
+| Method | Path | Result |
+| --- | --- | --- |
+| `GET` | `/api/feedback` | `{ items, stats }` — latest 12 posts (safe columns only) and `{ count, average }` |
+| `POST` | `/api/feedback` | Saves one post after checks, returns `{ ok, item, items, stats }` |
 
-   ```js
-   window.CAMPUSPASS_CONFIG = {
-     supabaseUrl: "https://your-project-ref.supabase.co",
-     supabaseAnonKey: "your-anon-public-key",
-   };
-   ```
+The API never selects or returns the `phone` column. Phone is saved only so the college can follow up.
 
-5. Reload the site. The wall now reads from and writes to Supabase.
+## Set up the database and deploy
 
-Never put the `service_role` key in `public/supabase-config.js`. The anon key is safe to publish because the schema turns on Row Level Security.
+```bash
+npm install
+npx wrangler d1 create campuspass-db
+```
 
-## How phone privacy works
+Copy the `database_id` from the output into `wrangler.jsonc` (replace `REPLACE_WITH_YOUR_D1_DATABASE_ID`).
 
-- The page reads only `id, name, subject, category, rating, message, created_at`.
-- The schema grants `select` on those columns to the public role, but **not** on `phone`.
-- The public role may insert `phone`, so the college can follow up, but no public read can return it.
-- `public.feedback_stats()` returns only the note count and average rating.
+```bash
+npx wrangler d1 execute campuspass-db --remote --file=sql/schema.sql
+npx wrangler deploy
+```
+
+If your database already has an old `feedback` table without `subject`, run this once first:
+
+```bash
+npx wrangler d1 execute campuspass-db --remote --command "alter table feedback add column subject text not null default 'Campus community'"
+```
 
 ## Run locally
 
 ```bash
 npm install
+npx wrangler d1 execute campuspass-db --local --file=sql/schema.sql
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Wrangler uses a local copy of the D1 database for `npm run dev`.
 
 ## Build the offline copy
 
