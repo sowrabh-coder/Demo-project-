@@ -28,6 +28,8 @@ The backend is a **Cloudflare Worker** (`worker.js`) with an API and a **SQL dat
 
 The API never selects or returns the `phone` column. Phone is saved only so the college can follow up.
 
+The worker creates the `feedback` table and the 5 demo posts by itself on the first request. The SQL is also in `sql/schema.sql` for manual use (for example in Wrangler or the D1 console).
+
 ## Set up the database and deploy
 
 ```bash

@@ -5,9 +5,10 @@
  *   GET  /api/feedback  -> { items, stats }
  *   POST /api/feedback  -> { ok, item, items, stats }
  *
- * Storage: Cloudflare D1 (SQLite database). The SQL schema is in
- * sql/schema.sql. The phone column is saved on insert but is never selected
- * or returned, so it never reaches the browser.
+ * Storage: Cloudflare D1 (SQLite database, binding DB). The worker creates
+ * the table and the demo seed on the first request, so no manual setup is
+ * needed. The same SQL is in sql/schema.sql. The phone column is saved on
+ * insert but is never selected or returned, so it never reaches the browser.
  */
 
 const CATEGORIES = [
@@ -27,6 +28,116 @@ const JSON_HEADERS = {
 };
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+
+const CREATE_TABLE_SQL = `create table if not exists feedback (
+  id integer primary key,
+  name text not null check (length(trim(name)) between 2 and 50),
+  phone text not null check (phone glob '+[0-9]*' or phone glob '[0-9]*'),
+  subject text not null check (length(trim(subject)) between 2 and 60),
+  category text not null check (
+    category in (
+      'Helping others',
+      'Class participation',
+      'Leadership',
+      'Kindness & respect',
+      'Teamwork'
+    )
+  ),
+  rating integer not null check (rating between 1 and 5),
+  message text not null check (length(trim(message)) between 10 and 400),
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  is_seed integer not null default 0
+)`;
+
+const CREATE_INDEX_SQL = "create index if not exists feedback_created_at_idx on feedback (created_at desc)";
+
+const ADD_SUBJECT_SQL = "alter table feedback add column subject text not null default 'Campus community'";
+
+const SEED_ROWS = [
+  [
+    1,
+    "Priya Nair",
+    "+919876543210",
+    "Aarav Mehta (STU2026001)",
+    "Helping others",
+    5,
+    "Stayed back after the database lab and walked our whole group through the joins we missed. So patient and clear.",
+    "-2 days",
+  ],
+  [
+    2,
+    "Rohan Das",
+    "+919876543211",
+    "Aarav Mehta (STU2026001)",
+    "Teamwork",
+    5,
+    "Took the lead on our CodeSprint presentation, shared every slide early and made sure all four of us spoke.",
+    "-4 days",
+  ],
+  [
+    3,
+    "Meera Iyer",
+    "+919876543212",
+    "Aarav Mehta (STU2026001)",
+    "Kindness & respect",
+    5,
+    "Checked in on me during exam week and shared her notes without being asked. That kindness made a real difference.",
+    "-6 days",
+  ],
+  [
+    4,
+    "Kabir Shah",
+    "+919876543213",
+    "Aarav Mehta (STU2026001)",
+    "Class participation",
+    4,
+    "Always asks the question the rest of us are thinking about. Our morning lectures are livelier because of him.",
+    "-9 days",
+  ],
+  [
+    5,
+    "Ananya Rao",
+    "+919876543214",
+    "Aarav Mehta (STU2026001)",
+    "Leadership",
+    5,
+    "Coordinated the library clean-up drive calmly and made sure every volunteer had a task and a break.",
+    "-13 days",
+  ],
+];
+
+const SEED_SQL =
+  "insert or ignore into feedback (id, name, phone, subject, category, rating, message, created_at, is_seed) " +
+  "values (?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?), 1)";
+
+let schemaReady = null;
+
+async function ensureSchema(db) {
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      await db.prepare(CREATE_TABLE_SQL).run();
+      // Old tables created before the subject field existed.
+      try {
+        await db.prepare(ADD_SUBJECT_SQL).run();
+      } catch (error) {
+        const text = String((error && error.message) || error);
+        if (!/duplicate column/i.test(text)) throw error;
+      }
+      await db.prepare(CREATE_INDEX_SQL).run();
+
+      const row = await db.prepare("select count(*) as count from feedback").first();
+      const count = Number(row && row.count) || 0;
+      if (count === 0) {
+        const statement = db.prepare(SEED_SQL);
+        await db.batch(SEED_ROWS.map((seed) => statement.bind(...seed)));
+      }
+    })().catch((error) => {
+      schemaReady = null;
+      throw error;
+    });
+  }
+  return schemaReady;
+}
 
 function normalizeRow(row) {
   return {
@@ -93,10 +204,17 @@ async function handleApi(request, env, url) {
   if (url.pathname !== "/api/feedback") return json({ error: "Not found." }, 404);
 
   if (!env.DB) {
-    return json({ error: "The behaviour wall database is not connected yet. Bind a D1 database as DB (see README)." }, 503);
+    return json({ error: "The behaviour wall database is not connected. Add a D1 database bound as DB." }, 503);
   }
 
   const db = env.DB;
+
+  try {
+    await ensureSchema(db);
+  } catch (error) {
+    console.error("CampusPass schema setup failed:", error && error.stack ? error.stack : error);
+    return json({ error: "The behaviour wall database is not ready yet. Please try again in a moment." }, 500);
+  }
 
   if (request.method === "GET") {
     try {
