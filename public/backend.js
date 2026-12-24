@@ -1,7 +1,7 @@
 /* CampusPass — Supabase backend for the behaviour wall.
  *
  * Uses the Supabase REST API directly with the public anon key.
- *   - Reads only safe columns: id, name, category, rating, message, created_at.
+ *   - Reads only safe columns: id, name, subject, category, rating, message, created_at.
  *   - Sends the phone number on insert only. The schema grants no public
  *     read access to the phone column, so it can never reach the wall.
  *   - Summary stats come from the public.feedback_stats() function.
@@ -13,7 +13,7 @@
 (() => {
   "use strict";
 
-  const SAFE_COLUMNS = "id,name,category,rating,message,created_at";
+  const SAFE_COLUMNS = "id,name,subject,category,rating,message,created_at";
   const MAX_ITEMS = 12;
 
   const config = (typeof window !== "undefined" && window.CAMPUSPASS_CONFIG) || {};
@@ -41,6 +41,7 @@
     return {
       id: Number(row.id),
       name: String(row.name),
+      subject: row.subject == null ? "" : String(row.subject),
       category: String(row.category),
       rating: Number(row.rating),
       message: String(row.message),
@@ -119,6 +120,7 @@
     const row = {
       name: String(payload.name || "").trim().replace(/\s+/g, " "),
       phone: String(payload.phone || "").trim(),
+      subject: String(payload.subject || "").trim().replace(/\s+/g, " "),
       category: String(payload.category || ""),
       rating: Number(payload.rating),
       message: String(payload.message || "").replace(/\r\n/g, "\n").trim(),

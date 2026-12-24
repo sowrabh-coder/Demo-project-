@@ -2614,6 +2614,36 @@ button:focus-visible {
   color: rgba(27, 42, 34, 0.17);
 }
 
+.note__subject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.note__subject-label {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(217, 93, 43, 0.13);
+  color: #883414;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.note__subject strong {
+  color: var(--ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .note__text {
   margin: 0;
   color: rgba(27, 42, 34, 0.84);

@@ -1,6 +1,6 @@
 # CampusPass — Student Digital ID
 
-A single-page student digital ID site. One page shows the digital ID card, achievements, campus events and a student behaviour wall with a feedback form.
+A single-page student digital ID site. One page shows the digital ID card, achievements, campus events and a student behaviour wall with a feedback form. Each post names the student it is about (name or roll number) and is submitted with the button **Post to behaviour activity**.
 
 The behaviour wall backend runs on **Supabase** (Postgres + REST API). The site is static HTML, CSS and JavaScript in `public/`.
 
@@ -8,7 +8,7 @@ The behaviour wall backend runs on **Supabase** (Postgres + REST API). The site 
 
 | Path | Purpose |
 | --- | --- |
-| `public/index.html` | The page: hero, dashboard, digital ID, achievements, behaviour wall |
+| `public/index.html` | The page: hero, dashboard, digital ID, achievements, behaviour activity wall |
 | `public/styles.css` | All styles |
 | `public/app.js` | Page interactions, form validation, wall rendering |
 | `public/backend.js` | Supabase backend calls (REST API with the public anon key) |
@@ -40,7 +40,7 @@ Never put the `service_role` key in `public/supabase-config.js`. The anon key is
 
 ## How phone privacy works
 
-- The page reads only `id, name, category, rating, message, created_at`.
+- The page reads only `id, name, subject, category, rating, message, created_at`.
 - The schema grants `select` on those columns to the public role, but **not** on `phone`.
 - The public role may insert `phone`, so the college can follow up, but no public read can return it.
 - `public.feedback_stats()` returns only the note count and average rating.

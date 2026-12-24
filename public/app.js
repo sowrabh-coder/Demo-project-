@@ -238,7 +238,15 @@
     );
     tags.append(stars);
 
-    note.append(top, tags, el("p", "note__text", item.message));
+    const about = item.subject ? el("p", "note__subject") : null;
+    if (about) {
+      about.append(
+        el("span", "note__subject-label", "About"),
+        el("strong", "", item.subject)
+      );
+    }
+
+    note.append(top, tags, ...(about ? [about] : []), el("p", "note__text", item.message));
     return note;
   }
 
@@ -332,6 +340,7 @@
   const FIELDS = {
     name: { control: $("#fbName"), error: $("#fbNameError") },
     phone: { control: $("#fbPhone"), error: $("#fbPhoneError") },
+    subject: { control: $("#fbSubject"), error: $("#fbSubjectError") },
     category: { control: $("#fbCategory"), error: $("#fbCategoryError") },
     rating: { control: null, error: $("#fbRatingError") },
     message: { control: messageInput, error: $("#fbMessageError") },
@@ -384,6 +393,7 @@
     const nameControl = FIELDS.name.control;
     const phoneControl = FIELDS.phone.control;
     const categoryControl = FIELDS.category.control;
+    const subjectControl = FIELDS.subject.control;
     const errors = {};
 
     const name = nameControl ? nameControl.value.trim().replace(/\s+/g, " ") : "";
@@ -400,6 +410,13 @@
       errors.phone = "Enter a valid phone number with 7 to 15 digits.";
     } else if (!/^\+?\d+$/.test(phoneRaw.replace(/[()\s-]/g, ""))) {
       errors.phone = "Use the format +91 98765 43210.";
+    }
+
+    const subject = subjectControl ? subjectControl.value.trim().replace(/\s+/g, " ") : "";
+    if (subject.length < 2) errors.subject = "Please enter the student's name or roll number.";
+    else if (subject.length > 60) errors.subject = "Please keep the name or roll number to 60 characters or fewer.";
+    else if (!/^[\p{L}\p{N}][\p{L}\p{N} .()/-]*$/u.test(subject)) {
+      errors.subject = "Use letters, numbers, spaces, full stops, brackets, slashes or hyphens only.";
     }
 
     const category = categoryControl ? categoryControl.value : "";
@@ -421,6 +438,7 @@
     return {
       name,
       phone: phoneRaw.replace(/[()\s-]/g, ""),
+      subject,
       category,
       rating,
       message,
@@ -457,7 +475,7 @@
         updateCounter();
         updateRatingHint();
         if (submitBtn) submitBtn.disabled = false;
-        if (submitLabel) submitLabel.textContent = "Post to the wall";
+        if (submitLabel) submitLabel.textContent = "Post to behaviour activity";
       }, 0);
     });
 
@@ -485,8 +503,8 @@
         const newId = data && data.item ? data.item.id : undefined;
         if (data) renderFeedback(data.items, data.stats, newId);
         form.reset();
-        setStatus("Thank you! Your note is now on the behaviour wall.", "success");
-        showToast("Note added to the behaviour wall");
+        setStatus("Thank you! Your post is now on the behaviour wall.", "success");
+        showToast("Behaviour activity posted");
         if (feedbackList) feedbackList.scrollTop = 0;
       } catch (error) {
         if (error && error.fields && typeof error.fields === "object") {
@@ -499,7 +517,7 @@
         setStatus(message, "error");
       } finally {
         submitBtn.disabled = false;
-        if (submitLabel) submitLabel.textContent = "Post to the wall";
+        if (submitLabel) submitLabel.textContent = "Post to behaviour activity";
       }
     });
   }

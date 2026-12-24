@@ -62,7 +62,6 @@
           <p class="hero__lead">Your ID, achievements, events and campus reputation — gathered in one simple page. No folders. No lost cards. Just your student life, ready when you need it.</p>
           <div class="hero__actions">
             <a class="btn btn--dark" href="#digital-id">Show my digital ID <span class="btn__arrow" aria-hidden="true">↓</span></a>
-            <a class="btn btn--ghost" href="#feedback">Share a campus note <span class="btn__arrow" aria-hidden="true">↘</span></a>
           </div>
           <dl class="hero__facts" aria-label="Student snapshot">
             <div>
@@ -452,9 +451,9 @@
           <!-- FORM -->
           <div class="form-card">
             <div class="form-card__head">
-              <span class="form-card__badge">Add to the wall</span>
+              <span class="form-card__badge">Add behaviour activity</span>
               <h3>Recognise a classmate.</h3>
-              <p>Tell us what they did. We will show your note with your name, but never your phone number.</p>
+              <p>Tell us what they did and who it is about. We will show your post with your name, but never your phone number.</p>
             </div>
 
             <form id="feedbackForm" novalidate>
@@ -470,6 +469,13 @@
                   <p class="field__help" id="fbPhoneHelp">Private. Used only to follow up. Never shown on the wall.</p>
                   <p class="field__error" id="fbPhoneError" aria-live="polite"></p>
                 </div>
+              </div>
+
+              <div class="field">
+                <label for="fbSubject">Student name or roll number</label>
+                <input id="fbSubject" name="subject" type="text" placeholder="e.g. Aarav Mehta or STU2026001" maxlength="60" required aria-describedby="fbSubjectHelp fbSubjectError">
+                <p class="field__help" id="fbSubjectHelp">Whose behaviour are you posting about? Add their name or roll number.</p>
+                <p class="field__error" id="fbSubjectError" aria-live="polite"></p>
               </div>
 
               <div class="form-row">
@@ -524,10 +530,10 @@
 
               <div class="form-actions">
                 <button class="btn btn--clay" id="submitBtn" type="submit">
-                  <span class="btn__label">Post to the wall</span>
+                  <span class="btn__label">Post to behaviour activity</span>
                   <span class="btn__arrow" aria-hidden="true">→</span>
                 </button>
-                <p class="form-actions__note">Your note appears right away. Name only — never your phone.</p>
+                <p class="form-actions__note">Your post appears right away. Name only — never your phone.</p>
               </div>
               <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
             </form>

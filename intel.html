@@ -2625,6 +2625,36 @@ button:focus-visible {
   color: rgba(27, 42, 34, 0.17);
 }
 
+.note__subject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.note__subject-label {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(217, 93, 43, 0.13);
+  color: #883414;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.note__subject strong {
+  color: var(--ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .note__text {
   margin: 0;
   color: rgba(27, 42, 34, 0.84);
@@ -3948,7 +3978,6 @@ button:focus-visible {
           <p class="hero__lead">Your ID, achievements, events and campus reputation — gathered in one simple page. No folders. No lost cards. Just your student life, ready when you need it.</p>
           <div class="hero__actions">
             <a class="btn btn--dark" href="#digital-id">Show my digital ID <span class="btn__arrow" aria-hidden="true">↓</span></a>
-            <a class="btn btn--ghost" href="#feedback">Share a campus note <span class="btn__arrow" aria-hidden="true">↘</span></a>
           </div>
           <dl class="hero__facts" aria-label="Student snapshot">
             <div>
@@ -4338,9 +4367,9 @@ button:focus-visible {
           <!-- FORM -->
           <div class="form-card">
             <div class="form-card__head">
-              <span class="form-card__badge">Add to the wall</span>
+              <span class="form-card__badge">Add behaviour activity</span>
               <h3>Recognise a classmate.</h3>
-              <p>Tell us what they did. We will show your note with your name, but never your phone number.</p>
+              <p>Tell us what they did and who it is about. We will show your post with your name, but never your phone number.</p>
             </div>
 
             <form id="feedbackForm" novalidate>
@@ -4356,6 +4385,13 @@ button:focus-visible {
                   <p class="field__help" id="fbPhoneHelp">Private. Saved only in this browser. Never shown on the wall.</p>
                   <p class="field__error" id="fbPhoneError" aria-live="polite"></p>
                 </div>
+              </div>
+
+              <div class="field">
+                <label for="fbSubject">Student name or roll number</label>
+                <input id="fbSubject" name="subject" type="text" placeholder="e.g. Aarav Mehta or STU2026001" maxlength="60" required aria-describedby="fbSubjectHelp fbSubjectError">
+                <p class="field__help" id="fbSubjectHelp">Whose behaviour are you posting about? Add their name or roll number.</p>
+                <p class="field__error" id="fbSubjectError" aria-live="polite"></p>
               </div>
 
               <div class="form-row">
@@ -4410,10 +4446,10 @@ button:focus-visible {
 
               <div class="form-actions">
                 <button class="btn btn--clay" id="submitBtn" type="submit">
-                  <span class="btn__label">Post to the wall</span>
+                  <span class="btn__label">Post to behaviour activity</span>
                   <span class="btn__arrow" aria-hidden="true">→</span>
                 </button>
-                <p class="form-actions__note">Your note appears right away. Name only — never your phone.</p>
+                <p class="form-actions__note">Your post appears right away. Name only — never your phone.</p>
               </div>
               <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
             </form>
@@ -4508,6 +4544,7 @@ button:focus-visible {
     {
       name: "Priya Nair",
       phone: "+919876543210",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Helping others",
       rating: 5,
       message:
@@ -4517,6 +4554,7 @@ button:focus-visible {
     {
       name: "Rohan Das",
       phone: "+919876543211",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Teamwork",
       rating: 5,
       message:
@@ -4526,6 +4564,7 @@ button:focus-visible {
     {
       name: "Meera Iyer",
       phone: "+919876543212",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Kindness & respect",
       rating: 5,
       message:
@@ -4535,6 +4574,7 @@ button:focus-visible {
     {
       name: "Kabir Shah",
       phone: "+919876543213",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Class participation",
       rating: 4,
       message:
@@ -4544,6 +4584,7 @@ button:focus-visible {
     {
       name: "Ananya Rao",
       phone: "+919876543214",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Leadership",
       rating: 5,
       message:
@@ -4568,6 +4609,7 @@ button:focus-visible {
       id: index + 1,
       name: note.name,
       phone: note.phone,
+      subject: note.subject,
       category: note.category,
       rating: note.rating,
       message: note.message,
@@ -4641,6 +4683,7 @@ button:focus-visible {
     const items = sorted.slice(0, MAX_ITEMS).map((row) => ({
       id: Number(row.id),
       name: row.name,
+      subject: row.subject,
       category: row.category,
       rating: Number(row.rating),
       message: row.message,
@@ -4679,6 +4722,14 @@ button:focus-visible {
       fields.phone = "Use the format +91 98765 43210.";
     }
 
+    const rawSubject = typeof payload.subject === "string" ? payload.subject : "";
+    const subject = rawSubject.trim().replace(/\s+/g, " ");
+    if (subject.length < 2) fields.subject = "Please enter the student's name or roll number.";
+    else if (subject.length > 60) fields.subject = "Please keep the name or roll number to 60 characters or fewer.";
+    else if (!/^[\p{L}\p{N}][\p{L}\p{N} .()/-]*$/u.test(subject)) {
+      fields.subject = "Use letters, numbers, spaces, full stops, brackets, slashes or hyphens only.";
+    }
+
     const rawCategory = typeof payload.category === "string" ? payload.category : "";
     if (!CATEGORIES.includes(rawCategory)) {
       fields.category = "Please choose a behaviour.";
@@ -4698,6 +4749,7 @@ button:focus-visible {
       data: {
         name,
         phone: compactPhone,
+        subject,
         category: rawCategory,
         rating,
         message,
@@ -4732,6 +4784,7 @@ button:focus-visible {
       id: newId,
       name: data.name,
       phone: data.phone,
+      subject: data.subject,
       category: data.category,
       rating: data.rating,
       message: data.message,
@@ -4999,7 +5052,15 @@ button:focus-visible {
     );
     tags.append(stars);
 
-    note.append(top, tags, el("p", "note__text", item.message));
+    const about = item.subject ? el("p", "note__subject") : null;
+    if (about) {
+      about.append(
+        el("span", "note__subject-label", "About"),
+        el("strong", "", item.subject)
+      );
+    }
+
+    note.append(top, tags, ...(about ? [about] : []), el("p", "note__text", item.message));
     return note;
   }
 
@@ -5093,6 +5154,7 @@ button:focus-visible {
   const FIELDS = {
     name: { control: $("#fbName"), error: $("#fbNameError") },
     phone: { control: $("#fbPhone"), error: $("#fbPhoneError") },
+    subject: { control: $("#fbSubject"), error: $("#fbSubjectError") },
     category: { control: $("#fbCategory"), error: $("#fbCategoryError") },
     rating: { control: null, error: $("#fbRatingError") },
     message: { control: messageInput, error: $("#fbMessageError") },
@@ -5145,6 +5207,7 @@ button:focus-visible {
     const nameControl = FIELDS.name.control;
     const phoneControl = FIELDS.phone.control;
     const categoryControl = FIELDS.category.control;
+    const subjectControl = FIELDS.subject.control;
     const errors = {};
 
     const name = nameControl ? nameControl.value.trim().replace(/\s+/g, " ") : "";
@@ -5161,6 +5224,13 @@ button:focus-visible {
       errors.phone = "Enter a valid phone number with 7 to 15 digits.";
     } else if (!/^\+?\d+$/.test(phoneRaw.replace(/[()\s-]/g, ""))) {
       errors.phone = "Use the format +91 98765 43210.";
+    }
+
+    const subject = subjectControl ? subjectControl.value.trim().replace(/\s+/g, " ") : "";
+    if (subject.length < 2) errors.subject = "Please enter the student's name or roll number.";
+    else if (subject.length > 60) errors.subject = "Please keep the name or roll number to 60 characters or fewer.";
+    else if (!/^[\p{L}\p{N}][\p{L}\p{N} .()/-]*$/u.test(subject)) {
+      errors.subject = "Use letters, numbers, spaces, full stops, brackets, slashes or hyphens only.";
     }
 
     const category = categoryControl ? categoryControl.value : "";
@@ -5182,6 +5252,7 @@ button:focus-visible {
     return {
       name,
       phone: phoneRaw.replace(/[()\s-]/g, ""),
+      subject,
       category,
       rating,
       message,
@@ -5218,7 +5289,7 @@ button:focus-visible {
         updateCounter();
         updateRatingHint();
         if (submitBtn) submitBtn.disabled = false;
-        if (submitLabel) submitLabel.textContent = "Post to the wall";
+        if (submitLabel) submitLabel.textContent = "Post to behaviour activity";
       }, 0);
     });
 
@@ -5246,8 +5317,8 @@ button:focus-visible {
         const newId = data && data.item ? data.item.id : undefined;
         if (data) renderFeedback(data.items, data.stats, newId);
         form.reset();
-        setStatus("Thank you! Your note is now on the behaviour wall.", "success");
-        showToast("Note added to the behaviour wall");
+        setStatus("Thank you! Your post is now on the behaviour wall.", "success");
+        showToast("Behaviour activity posted");
         if (feedbackList) feedbackList.scrollTop = 0;
       } catch (error) {
         if (error && error.fields && typeof error.fields === "object") {
@@ -5260,7 +5331,7 @@ button:focus-visible {
         setStatus(message, "error");
       } finally {
         submitBtn.disabled = false;
-        if (submitLabel) submitLabel.textContent = "Post to the wall";
+        if (submitLabel) submitLabel.textContent = "Post to behaviour activity";
       }
     });
   }

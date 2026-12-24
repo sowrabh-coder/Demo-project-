@@ -21,6 +21,7 @@
     {
       name: "Priya Nair",
       phone: "+919876543210",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Helping others",
       rating: 5,
       message:
@@ -30,6 +31,7 @@
     {
       name: "Rohan Das",
       phone: "+919876543211",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Teamwork",
       rating: 5,
       message:
@@ -39,6 +41,7 @@
     {
       name: "Meera Iyer",
       phone: "+919876543212",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Kindness & respect",
       rating: 5,
       message:
@@ -48,6 +51,7 @@
     {
       name: "Kabir Shah",
       phone: "+919876543213",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Class participation",
       rating: 4,
       message:
@@ -57,6 +61,7 @@
     {
       name: "Ananya Rao",
       phone: "+919876543214",
+      subject: "Aarav Mehta (STU2026001)",
       category: "Leadership",
       rating: 5,
       message:
@@ -81,6 +86,7 @@
       id: index + 1,
       name: note.name,
       phone: note.phone,
+      subject: note.subject,
       category: note.category,
       rating: note.rating,
       message: note.message,
@@ -154,6 +160,7 @@
     const items = sorted.slice(0, MAX_ITEMS).map((row) => ({
       id: Number(row.id),
       name: row.name,
+      subject: row.subject,
       category: row.category,
       rating: Number(row.rating),
       message: row.message,
@@ -192,6 +199,14 @@
       fields.phone = "Use the format +91 98765 43210.";
     }
 
+    const rawSubject = typeof payload.subject === "string" ? payload.subject : "";
+    const subject = rawSubject.trim().replace(/\s+/g, " ");
+    if (subject.length < 2) fields.subject = "Please enter the student's name or roll number.";
+    else if (subject.length > 60) fields.subject = "Please keep the name or roll number to 60 characters or fewer.";
+    else if (!/^[\p{L}\p{N}][\p{L}\p{N} .()/-]*$/u.test(subject)) {
+      fields.subject = "Use letters, numbers, spaces, full stops, brackets, slashes or hyphens only.";
+    }
+
     const rawCategory = typeof payload.category === "string" ? payload.category : "";
     if (!CATEGORIES.includes(rawCategory)) {
       fields.category = "Please choose a behaviour.";
@@ -211,6 +226,7 @@
       data: {
         name,
         phone: compactPhone,
+        subject,
         category: rawCategory,
         rating,
         message,
@@ -245,6 +261,7 @@
       id: newId,
       name: data.name,
       phone: data.phone,
+      subject: data.subject,
       category: data.category,
       rating: data.rating,
       message: data.message,
