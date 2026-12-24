@@ -244,9 +244,11 @@ async function handleApi(request, env, url) {
     }
 
     try {
+      // Send created_at and is_seed explicitly: older tables (created before
+      // this worker) have created_at without a default value.
       const result = await db
-        .prepare("insert into feedback (name, phone, subject, category, rating, message) values (?, ?, ?, ?, ?, ?)")
-        .bind(values.name, values.phone, values.subject, values.category, values.rating, values.message)
+        .prepare("insert into feedback (name, phone, subject, category, rating, message, created_at, is_seed) values (?, ?, ?, ?, ?, ?, ?, 0)")
+        .bind(values.name, values.phone, values.subject, values.category, values.rating, values.message, new Date().toISOString())
         .run();
 
       const newId = result && result.meta ? result.meta.last_row_id : null;
