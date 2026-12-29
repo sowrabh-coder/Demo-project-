@@ -11,9 +11,10 @@ The backend is a **Cloudflare Worker** (`worker.js`) with an API and a **SQL dat
 | `public/index.html` | The page: hero, dashboard, digital ID, achievements, behaviour activity wall |
 | `public/styles.css` | All styles |
 | `public/app.js` | Page interactions, form validation, wall rendering |
-| `public/backend.js` | Frontend client: calls the API (`/api/feedback`) |
-| `worker.js` | **Backend**: serves `public/` and handles `GET` / `POST /api/feedback` |
+| `public/backend.js` | Frontend client: calls the API (`/database`) |
+| `worker.js` | **Backend**: serves `public/` and handles `GET` / `POST /database` and the `/sql` test page |
 | `sql/schema.sql` | **SQL**: `feedback` table, checks, index and 5 demo notes |
+| `sql/test-schema.sql` | **SQL**: `test_students` table for the `/sql` test page only |
 | `wrangler.jsonc` | Worker settings, assets folder and D1 database binding (`DB`) |
 | `scripts/build-intel.mjs` | Builds the standalone offline `intel.html` |
 | `scripts/offline-wall.js` | LocalStorage stand-in for the API, used only in `intel.html` |
@@ -23,12 +24,15 @@ The backend is a **Cloudflare Worker** (`worker.js`) with an API and a **SQL dat
 
 | Method | Path | Result |
 | --- | --- | --- |
-| `GET` | `/api/feedback` | `{ items, stats }` — latest 12 posts (safe columns only) and `{ count, average }` |
-| `POST` | `/api/feedback` | Saves one post after checks, returns `{ ok, item, items, stats }` |
+| `GET` | `/database` | `{ items, stats }` — latest 12 posts (safe columns only) and `{ count, average }` |
+| `POST` | `/database` | Saves one post after checks, returns `{ ok, item, items, stats }` |
+| `GET` | `/sql` | Test page: the `test_students` table shown in column and row form |
 
 The API never selects or returns the `phone` column. Phone is saved only so the college can follow up.
 
 The worker creates the `feedback` table and the 5 demo posts by itself on the first request. The SQL is also in `sql/schema.sql` for manual use (for example in Wrangler or the D1 console).
+
+The `/sql` page shows a separate test table (`test_students`) in column and row form. It is for a demo or test only and is not used by the behaviour wall. Its SQL is in `sql/test-schema.sql`; the worker creates it on the first request.
 
 ## Set up the database and deploy
 

@@ -2,13 +2,15 @@
  * CampusPass Worker — backend and static site server.
  *
  * Backend routes:
- *   GET  /api/feedback  -> { items, stats }
- *   POST /api/feedback  -> { ok, item, items, stats }
+ *   GET  /database  -> { items, stats }  (behaviour wall data)
+ *   POST /database  -> { ok, item, items, stats }
+ *   GET  /sql       -> HTML table of the test table (columns and rows)
  *
  * Storage: Cloudflare D1 (SQLite database, binding DB). The worker creates
- * the table and the demo seed on the first request, so no manual setup is
- * needed. The same SQL is in sql/schema.sql. The phone column is saved on
- * insert but is never selected or returned, so it never reaches the browser.
+ * the tables and the demo seed on the first request, so no manual setup is
+ * needed. The same SQL is in sql/schema.sql and sql/test-schema.sql. The
+ * phone column is saved on insert but is never selected or returned, so it
+ * never reaches the browser.
  */
 
 const CATEGORIES = [
@@ -110,7 +112,30 @@ const SEED_SQL =
   "insert or ignore into feedback (id, name, phone, subject, category, rating, message, created_at, is_seed) " +
   "values (?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?), 1)";
 
+/* Test table for /sql only. This structure is separate from the behaviour wall. */
+const CREATE_TEST_TABLE_SQL = `create table if not exists test_students (
+  id integer primary key,
+  roll_no text not null unique,
+  name text not null,
+  course text not null,
+  semester integer not null,
+  email text not null,
+  city text not null
+)`;
+
+const TEST_SEED_ROWS = [
+  [1, "STU2026001", "Aarav Mehta", "BCA", 1, "aarav.mehta@example.edu", "Pune"],
+  [2, "STU2026002", "Diya Sharma", "BBA", 1, "diya.sharma@example.edu", "Jaipur"],
+  [3, "STU2026003", "Ishan Verma", "BSc", 1, "ishan.verma@example.edu", "Bhopal"],
+  [4, "STU2026004", "Kavya Reddy", "BCA", 1, "kavya.reddy@example.edu", "Hyderabad"],
+  [5, "STU2026005", "Arjun Nair", "BCom", 1, "arjun.nair@example.edu", "Kochi"],
+];
+
+const TEST_SEED_SQL =
+  "insert or ignore into test_students (id, roll_no, name, course, semester, email, city) values (?, ?, ?, ?, ?, ?, ?)";
+
 let schemaReady = null;
+let testSchemaReady = null;
 
 async function ensureSchema(db) {
   if (!schemaReady) {
@@ -137,6 +162,24 @@ async function ensureSchema(db) {
     });
   }
   return schemaReady;
+}
+
+async function ensureTestSchema(db) {
+  if (!testSchemaReady) {
+    testSchemaReady = (async () => {
+      await db.prepare(CREATE_TEST_TABLE_SQL).run();
+      const row = await db.prepare("select count(*) as count from test_students").first();
+      const count = Number(row && row.count) || 0;
+      if (count === 0) {
+        const statement = db.prepare(TEST_SEED_SQL);
+        await db.batch(TEST_SEED_ROWS.map((seed) => statement.bind(...seed)));
+      }
+    })().catch((error) => {
+      testSchemaReady = null;
+      throw error;
+    });
+  }
+  return testSchemaReady;
 }
 
 function normalizeRow(row) {
@@ -201,7 +244,7 @@ async function loadWall(db) {
 }
 
 async function handleApi(request, env, url) {
-  if (url.pathname !== "/api/feedback") return json({ error: "Not found." }, 404);
+  if (url.pathname !== "/database") return json({ error: "Not found." }, 404);
 
   if (!env.DB) {
     return json({ error: "The behaviour wall database is not connected. Add a D1 database bound as DB." }, 503);
@@ -269,15 +312,136 @@ async function handleApi(request, env, url) {
   return json({ error: "Method not allowed." }, 405);
 }
 
+const escapeHtml = (value) =>
+  String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const SQL_PAGE_CSS = `
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px 56px; background: #fbf6ea; color: #1f2a22; font-family: "DM Sans", system-ui, sans-serif; line-height: 1.5; }
+  main { max-width: 980px; margin: 0 auto; }
+  .kicker { margin: 0 0 4px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #d95d2b; font-weight: 700; }
+  h1 { margin: 0 0 6px; font-family: "Fraunces", Georgia, serif; font-size: clamp(28px, 4vw, 40px); color: #1f4d38; }
+  .lead { margin: 0 0 22px; color: #55635a; }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .chip { padding: 6px 12px; border-radius: 999px; background: #eef1e6; color: #1f4d38; font-size: 13px; font-weight: 600; }
+  .table-wrap { overflow-x: auto; border: 1px solid #d9d2bf; border-radius: 16px; background: #fffdf7; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e8e1cf; white-space: nowrap; }
+  thead th { background: #1f4d38; color: #fbf6ea; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  thead th small { display: block; margin-top: 2px; font-weight: 400; letter-spacing: 0; text-transform: none; opacity: .72; }
+  tbody tr:nth-child(even) { background: #f6f1e2; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody td:first-child { font-weight: 700; color: #d95d2b; }
+  .foot { margin: 18px 0 0; font-size: 13px; color: #6b776e; }
+  a { color: #1f4d38; font-weight: 600; }
+`;
+
+const TEST_COLUMNS = [
+  ["id", "integer, primary key"],
+  ["roll_no", "text, unique"],
+  ["name", "text"],
+  ["course", "text"],
+  ["semester", "integer"],
+  ["email", "text"],
+  ["city", "text"],
+];
+
+async function handleSql(request, env) {
+  const html = (body, status = 200) =>
+    new Response(body, {
+      status,
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    });
+
+  const page = (content) => `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f4d38">
+  <title>CampusPass — Test database (SQL)</title>
+  <style>${SQL_PAGE_CSS}</style>
+</head>
+<body>
+  <main>
+    <p class="kicker">CampusPass · SQL test database</p>
+    <h1>Test database: <em>test_students</em></h1>
+    <p class="lead">Separate test table only. It is not used by the behaviour wall.</p>
+    ${content}
+    <p class="foot"><a href="/database">/database</a> returns the live behaviour wall data as JSON. <a href="/">Back to CampusPass</a></p>
+  </main>
+</body>
+</html>`;
+
+  if (request.method !== "GET") {
+    return html(page('<p class="lead">Method not allowed. Open this page in a browser.</p>'), 405);
+  }
+
+  if (!env.DB) {
+    return html(page('<p class="lead">The test database is not connected. Add a D1 database bound as DB.</p>'), 503);
+  }
+
+  try {
+    await ensureTestSchema(env.DB);
+    const result = await env.DB.prepare(
+      "select id, roll_no, name, course, semester, email, city from test_students order by id asc"
+    ).all();
+    const rows = result.results || [];
+
+    const head = TEST_COLUMNS.map(
+      ([name, type]) => `<th scope="col">${escapeHtml(name)}<small>${escapeHtml(type)}</small></th>`
+    ).join("");
+    const body = rows
+      .map(
+        (row) =>
+          "<tr>" +
+          TEST_COLUMNS.map(([name]) => `<td>${escapeHtml(row[name])}</td>`).join("") +
+          "</tr>"
+      )
+      .join("\n");
+
+    const content = `<div class="meta"><span class="chip">Table: test_students</span><span class="chip">Columns: ${
+      TEST_COLUMNS.length
+    }</span><span class="chip">Rows: ${rows.length}</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr>${head}</tr></thead>
+      <tbody>
+${body}
+      </tbody>
+    </table></div>`;
+
+    return html(page(content));
+  } catch (error) {
+    console.error("CampusPass test database failed:", error && error.stack ? error.stack : error);
+    return html(page('<p class="lead">The test database is not ready yet. Please try again in a moment.</p>'), 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/feedback" || url.pathname.startsWith("/api/")) {
+    if (url.pathname === "/database") {
       try {
         return await handleApi(request, env, url);
       } catch (error) {
         console.error("CampusPass API failed:", error && error.stack ? error.stack : error);
         return json({ error: "The server hit a snag. Please try again in a moment." }, 500);
+      }
+    }
+
+    if (url.pathname === "/sql") {
+      try {
+        return await handleSql(request, env);
+      } catch (error) {
+        console.error("CampusPass SQL page failed:", error && error.stack ? error.stack : error);
+        return new Response("The server hit a snag. Please try again in a moment.", {
+          status: 500,
+          headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+        });
       }
     }
 

@@ -1,8 +1,8 @@
 /* CampusPass — backend client for the behaviour wall.
  *
  * Calls the Worker API on the same site:
- *   GET  /api/feedback  -> { items, stats }
- *   POST /api/feedback  -> { ok, item, items, stats }
+ *   GET  /database  -> { items, stats }
+ *   POST /database  -> { ok, item, items, stats }
  *
  * The API reads only safe columns: id, name, subject, category, rating, message, created_at.
  * The phone number is sent on insert only and is never returned by the API.
@@ -14,7 +14,7 @@
 (() => {
   "use strict";
 
-  const API_URL = "/api/feedback";
+  const API_URL = "/database";
 
   function normalizeRow(row) {
     return {
